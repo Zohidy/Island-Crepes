@@ -1,0 +1,204 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Island Crepes - Gili Trawangan</title>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --primary: #f38181; /* Tropical Coral */
+            --secondary: #fce38a; /* Beach Sand */
+            --dark: #2d3436;
+            --white: #ffffff;
+            --success: #25d366;
+            --light-gray: #f8f9fa;
+        }
+
+        body {
+            font-family: 'Poppins', sans-serif;
+            background: #fffcf2;
+            margin: 0; padding: 0;
+            color: var(--dark);
+        }
+
+        .header {
+            background: linear-gradient(135deg, var(--primary), var(--secondary));
+            color: white; padding: 40px 20px; text-align: center;
+            border-bottom-left-radius: 40px; border-bottom-right-radius: 40px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+        }
+
+        .header h1 { margin: 0; font-size: 2.2rem; letter-spacing: 1px; }
+        .header p { margin: 10px 0 0; font-size: 0.9rem; font-style: italic; opacity: 0.9; }
+
+        .container { max-width: 500px; margin: -25px auto 130px; padding: 0 15px; }
+
+        .order-form {
+            background: white; padding: 20px; border-radius: 25px;
+            box-shadow: 0 10px 25px rgba(0,0,0,0.05); margin-bottom: 20px;
+        }
+        .order-form strong { font-size: 0.8rem; color: var(--primary); letter-spacing: 1px; }
+        .order-form input, .order-form textarea {
+            width: 100%; padding: 12px; margin-top: 10px;
+            border: 1.5px solid #eee; border-radius: 12px; box-sizing: border-box;
+            font-family: inherit; transition: 0.3s;
+        }
+        .order-form input:focus { border-color: var(--primary); outline: none; }
+
+        .category-label {
+            background: var(--primary); color: white; display: inline-block;
+            padding: 6px 20px; border-radius: 20px; font-weight: 700;
+            margin: 25px 0 12px; font-size: 0.75rem; letter-spacing: 1.5px;
+        }
+
+        .menu-item {
+            background: var(--white); border-radius: 20px; padding: 15px;
+            margin-bottom: 12px; display: flex; justify-content: space-between;
+            align-items: center; box-shadow: 0 4px 12px rgba(0,0,0,0.03);
+        }
+        .item-info { flex: 1; }
+        .item-name { font-weight: 600; font-size: 0.95rem; color: var(--dark); }
+        .item-price { color: var(--primary); font-weight: 700; font-size: 0.9rem; }
+
+        .counter { display: flex; align-items: center; gap: 12px; background: var(--light-gray); padding: 5px 10px; border-radius: 12px; }
+        .btn-qty {
+            background: white; border: none; width: 28px; height: 28px;
+            border-radius: 8px; font-weight: bold; cursor: pointer;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.1); color: var(--primary);
+        }
+        .qty-num { font-weight: 700; min-width: 20px; text-align: center; font-size: 1rem; }
+
+        .footer-bar {
+            position: fixed; bottom: 0; left: 0; right: 0;
+            background: var(--white); padding: 20px 25px;
+            box-shadow: 0 -10px 30px rgba(0,0,0,0.08);
+            display: flex; justify-content: space-between; align-items: center;
+            z-index: 1000; border-top-left-radius: 35px; border-top-right-radius: 35px;
+        }
+        .total-info h4 { margin: 0; font-size: 0.7rem; color: #aaa; text-transform: uppercase; }
+        .total-info p { margin: 0; font-size: 1.5rem; font-weight: 800; color: var(--primary); }
+        .btn-order {
+            background: var(--success); color: white; text-decoration: none;
+            padding: 15px 25px; border-radius: 18px; font-weight: 700;
+            box-shadow: 0 5px 15px rgba(37, 211, 102, 0.3);
+        }
+    </style>
+</head>
+<body>
+
+<div class="header">
+    <h1>Island Crepes</h1>
+    <p>Sweet & Savoury • Best in Gili Trawangan 🥞</p>
+</div>
+
+<div class="container">
+    <div class="order-form">
+        <strong>DELIVERY DETAILS:</strong>
+        <input type="text" id="cust-name" placeholder="Your Name">
+        <textarea id="cust-address" rows="2" placeholder="Your Hotel / Table Number / Address"></textarea>
+    </div>
+
+    <div class="category-label">🍫 SWEET SELECTION</div>
+    <div id="sweet-menu"></div>
+
+    <div class="category-label">🍳 SAVOURY SELECTION</div>
+    <div id="savoury-menu"></div>
+</div>
+
+<div class="footer-bar">
+    <div class="total-info">
+        <h4>Estimated Total</h4>
+        <p id="display-total">IDR 0</p>
+    </div>
+    <a href="javascript:void(0)" class="btn-order" onclick="sendWhatsApp()">Order (WA)</a>
+</div>
+
+<script>
+    const menuData = {
+        sweet: [
+            { id: "s1", name: "Nutella", price: 30 },
+            { id: "s2", name: "Nutella Banana", price: 35 },
+            { id: "s3", name: "Nutella Peanut Butter", price: 35 },
+            { id: "s4", name: "Nutella Strawberry", price: 35 },
+            { id: "s5", name: "Chocolate", price: 25 },
+            { id: "s6", name: "Chocolate Banana", price: 30 },
+            { id: "s7", name: "Lotus Biscoff", price: 30 },
+            { id: "s8", name: "Lotus Biscoff Banana", price: 35 },
+            { id: "s9", name: "Peanut Butter", price: 30 },
+            { id: "s10", name: "Peanut Butter Banana", price: 35 },
+            { id: "s11", name: "Caramel", price: 25 },
+            { id: "s12", name: "Caramel Banana", price: 30 },
+            { id: "s13", name: "Sugar Cinnamon", price: 20 },
+            { id: "s14", name: "Sugar Lime", price: 25 }
+        ],
+        savoury: [
+            { id: "v1", name: "Cheese", price: 30 },
+            { id: "v2", name: "Ham Cheese", price: 40 },
+            { id: "v3", name: "Egg Cheese", price: 35 },
+            { id: "v4", name: "Tomato Cheese", price: 35 },
+            { id: "v5", name: "Tomato Ham Egg Cheese", price: 50 }
+        ]
+    };
+
+    let cart = {};
+    let totalPrice = 0;
+
+    function renderMenu() {
+        const createHTML = (item) => `
+            <div class="menu-item">
+                <div class="item-info">
+                    <span class="item-name">${item.name}</span>
+                    <span class="item-price">${item.price}k</span>
+                </div>
+                <div class="counter">
+                    <button class="btn-qty" onclick="updateQty('${item.id}', -1, ${item.price})">-</button>
+                    <span class="qty-num" id="qty-${item.id}">0</span>
+                    <button class="btn-qty" onclick="updateQty('${item.id}', 1, ${item.price})">+</button>
+                </div>
+            </div>`;
+
+        document.getElementById('sweet-menu').innerHTML = menuData.sweet.map(createHTML).join('');
+        document.getElementById('savoury-menu').innerHTML = menuData.savoury.map(createHTML).join('');
+    }
+
+    function updateQty(id, delta, price) {
+        if (!cart[id]) cart[id] = 0;
+        if (cart[id] + delta >= 0) {
+            cart[id] += delta;
+            totalPrice += (delta * price);
+            document.getElementById(`qty-${id}`).innerText = cart[id];
+            document.getElementById('display-total').innerText = `IDR ${totalPrice}.000`;
+        }
+    }
+
+    function sendWhatsApp() {
+        const name = document.getElementById('cust-name').value;
+        const address = document.getElementById('cust-address').value;
+
+        if (!name || !address) return alert("Please fill in your Name and Hotel/Address!");
+        if (totalPrice === 0) return alert("Please select at least one item!");
+
+        let text = `*ISLAND CREPES ORDER*\n`;
+        text += `-------------------------\n`;
+        text += `👤 Name: ${name}\n`;
+        text += `📍 Hotel/Addr: ${address}\n`;
+        text += `-------------------------\n`;
+
+        [...menuData.sweet, ...menuData.savoury].forEach(item => {
+            if (cart[item.id] > 0) {
+                text += `• ${item.name} (x${cart[item.id]}) = ${item.price * cart[item.id]}k\n`;
+            }
+        });
+
+        text += `-------------------------\n`;
+        text += `*TOTAL: IDR ${totalPrice}.000*`;
+        
+        const phone = "6285293514808"; 
+        window.open(`https://wa.me/${phone}?text=${encodeURIComponent(text)}`);
+    }
+
+    renderMenu();
+</script>
+</body>
+</html>
